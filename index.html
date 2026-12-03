@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daneen — Multi-Vendor Marketplace</title>
+  <style>
+    :root {
+      --purple-dark: #240747;
+      --purple-mid: #3f1178;
+      --purple-light: #6528b5;
+      --gold: #d4af37;
+      --gold-soft: #f3e2a3;
+      --ivory: #f8f5ee;
+      --white: #ffffff;
+      --text-dark: #1d102b;
+      --text-muted: #665878;
+      --border: #e5dcc7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--ivory); color: var(--text-dark); }
+
+    header {
+      background: linear-gradient(135deg, var(--purple-dark), var(--purple-mid));
+      color: var(--white);
+      padding: 16px 24px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--gold); color: var(--purple-dark);
+      display: grid; place-items: center; font-weight: 900; font-size: 20px;
+    }
+    .brand h1 { font-size: 22px; letter-spacing: 0.5px; color: var(--gold-soft); }
+    .brand span { font-size: 12px; color: #e9d8ff; display: block; }
+
+    .role-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .role-btn {
+      background: rgba(255,255,255,0.1);
+      color: var(--white);
+      border: 1px solid rgba(212,175,55,0.45);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: 0.2s;
+    }
+    .role-btn:hover { background: rgba(212,175,55,0.22); }
+    .role-btn.active {
+      background: var(--gold);
+      color: var(--purple-dark);
+      border-color: var(--gold);
+    }
+
+    .container { max-width: 1160px; margin: 24px auto; padding: 0 18px; }
+    .portal { display: none; }
+    .portal.active { display: block; }
+
+    .hero {
+      background: linear-gradient(120deg, var(--purple-dark), var(--purple-light));
+      color: var(--white);
+      padding: 24px;
+      border-radius: 16px;
+      border: 1px solid var(--gold);
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero h2 { color: var(--gold-soft); font-size: 22px; margin-bottom: 6px; }
+    .hero p { color: #efe5ff; font-size: 14px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 6px 18px rgba(36, 7, 71, 0.06);
+    }
+    .card h3 { color: var(--purple-dark); margin-bottom: 8px; font-size: 17px; }
+    .price { color: var(--purple-mid); font-weight: 800; font-size: 18px; margin: 8px 0; }
+    .vendor-tag {
+      display: inline-block; background: #f5effc; color: var(--purple-mid);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 8px;
+    }
+
+    .btn {
+      background: var(--purple-mid); color: var(--white); border: none;
+      padding: 10px 15px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 13px;
+    }
+    .btn:hover { background: var(--purple-dark); }
+    .btn-gold { background: var(--gold); color: var(--purple-dark); }
+    .btn-gold:hover { background: #c29b22; }
+
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbbd9c;
+      border-radius: 10px; margin-bottom: 12px; font-size: 14px; background: var(--ivory);
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--purple-dark); }
+
+    .order-item {
+      border: 1px solid var(--border); background: var(--ivory);
+      padding: 12px; border-radius: 12px; margin-bottom: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .status {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--gold-soft); color: var(--purple-dark);
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .stat-box {
+      background: var(--white); border: 1px solid var(--gold);
+      border-radius: 12px; padding: 16px; text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 24px; color: var(--purple-dark); }
+    .stat-box span { font-size: 13px; color: var(--text-muted); }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--purple-dark); color: var(--gold-soft);
+      border: 1px solid var(--gold); padding: 12px 18px; border-radius: 12px;
+      font-weight: 600; font-size: 13px; display: none; z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">D</div>
+      <div>
+        <h1>DANEEN</h1>
+        <span>Royal Multi-Vendor Marketplace</span>
+      </div>
+    </div>
+    <nav class="role-tabs">
+      <button class="role-btn active" onclick="switchRole('customer', this)">Customer</button>
+      <button class="role-btn" onclick="switchRole('vendor', this)">Vendor</button>
+      <button class="role-btn" onclick="switchRole('rider', this)">Rider</button>
+      <button class="role-btn" onclick="switchRole('admin', this)">Admin</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- CUSTOMER PORTAL -->
+    <section id="portal-customer" class="portal active">
+      <div class="hero">
+        <div>
+          <h2>Customer Storefront</h2>
+          <p>Browse multi-vendor items and place live orders synced with Vendors, Riders & Admin.</p>
+        </div>
+        <button class="btn btn-gold" onclick="checkoutCart()">Place Order (Cart: <span id="cart-count">0</span> | $<span id="cart-total">0</span>)</button>
+      </div>
+      <div id="product-list" class="grid-3"></div>
+
+      <div class="card" style="margin-top:22px;">
+        <h3>My Live Orders</h3>
+        <div id="customer-orders"></div>
+      </div>
+    </section>
+
+    <!-- VENDOR PORTAL -->
+    <section id="portal-vendor" class="portal">
+      <div class="hero">
+        <div>
+          <h2>Vendor Portal</h2>
+          <p>Add new products to Daneen and manage incoming customer orders.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Add New Product</h3>
+          <form onsubmit="addProduct(event)">
+            <label>Store / Vendor Name</label>
+            <input id="v-store" placeholder="e.g. Royal Attire" required />
+            <label>Product Title</label>
+            <input id="v-title" placeholder="e.g. Velvet Gold Shawl" required />
+            <label>Price ($)</label>
+            <input id="v-price" type="number" min="1" placeholder="45" required />
+            <button class="btn btn-gold" type="submit">Publish Product</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Incoming Orders</h3>
+          <div id="vendor-orders"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIDER PORTAL -->
+    <section id="portal-rider" class="portal">
+      <div class="hero">
+        <div>
+          <h2>Rider Delivery Hub</h2>
+          <p>Accept ready orders and mark deliveries completed in real time.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Available & Active Deliveries</h3>
+        <div id="rider-orders"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN PORTAL -->
+    <section id="portal-admin" class="portal">
+      <div class="hero">
+        <div>
+          <h2>Admin Control Center</h2>
+          <p>Platform-wide overview across customers, vendors, riders, and revenue.</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><strong id="stat-products">0</strong><span>Listed Products</span></div>
+        <div class="stat-box"><strong id="stat-orders">0</strong><span>Total Orders</span></div>
+        <div class="stat-box"><strong id="stat-revenue">$0</strong><span>Gross Volume</span></div>
+      </div>
+      <div class="card">
+        <h3>All Platform Orders</h3>
+        <div id="admin-orders"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      products: [
+        { id: 1, store: "Daneen Heritage", title: "Royal Purple Silk Scarf", price: 38 },
+        { id: 2, store: "Golden Loom", title: "Handcrafted Brass Tea Set", price: 85 },
+        { id: 3, store: "Ivory Essentials", title: "Oud & Amber Perfume", price: 54 }
+      ],
+      cart: [],
+      orders: [
+        { id: "DN-101", item: "Royal Purple Silk Scarf", store: "Daneen Heritage", price: 38, status: "Ready for Rider" }
+      ]
+    };
+
+    function notify(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => { t.style.display = "none"; }, 2400);
+    }
+
+    function switchRole(role, btn) {
+      document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".portal").forEach(p => p.classList.remove("active"));
+      document.getElementById("portal-" + role).classList.add("active");
+      renderAll();
+    }
+
+    function addToCart(id) {
+      const p = state.products.find(x => x.id === id);
+      if (p) {
+        state.cart.push(p);
+        notify(p.title + " added to cart");
+        renderCustomer();
+      }
+    }
+
+    function checkoutCart() {
+      if (!state.cart.length) return notify("Cart is empty!");
+      state.cart.forEach(item => {
+        state.orders.unshift({
+          id: "DN-" + Math.floor(102 + Math.random() * 897),
+          item: item.title,
+          store: item.store,
+          price: item.price,
+          status: "Placed (Vendor Preparing)"
+        });
+      });
+      state.cart = [];
+      notify("Order placed! Sent to Vendor & Admin.");
+      renderAll();
+    }
+
+    function addProduct(e) {
+      e.preventDefault();
+      const store = document.getElementById("v-store").value.trim();
+      const title = document.getElementById("v-title").value.trim();
+      const price = Number(document.getElementById("v-price").value);
+      state.products.unshift({ id: Date.now(), store, title, price });
+      e.target.reset();
+      notify("Product published to Daneen Storefront!");
+      renderAll();
+    }
+
+    function updateStatus(orderId, nextStatus) {
+      const o = state.orders.find(x => x.id === orderId);
+      if (o) {
+        o.status = nextStatus;
+        notify("Order " + orderId + " -> " + nextStatus);
+        renderAll();
+      }
+    }
+
+    function renderCustomer() {
+      document.getElementById("cart-count").textContent = state.cart.length;
+      document.getElementById("cart-total").textContent = state.cart.reduce((s, x) => s + x.price, 0);
+
+      document.getElementById("product-list").innerHTML = state.products.map(p => `
+        <div class="card">
+          <span class="vendor-tag">${p.store}</span>
+          <h3>${p.title}</h3>
+          <div class="price">$${p.price}</div>
+          <button class="btn" onclick="addToCart(${p.id})">Add to Cart</button>
+        </div>
+      `).join("");
+
+      document.getElementById("customer-orders").innerHTML = state.orders.length
+        ? state.orders.map(o => `
+          <div class="order-item">
+            <div><strong>${o.id}</strong> — ${o.item} ($${o.price})</div>
+            <span class="status">${o.status}</span>
+          </div>
+        `).join("")
+        : "<p>No orders yet.</p>";
+    }
+
+    function renderVendor() {
+      document.getElementById("vendor-orders").innerHTML = state.orders.map(o => `
+        <div class="order-item">
+          <div><strong>${o.id}</strong>: ${o.item} <span class="status">${o.status}</span></div>
+          <button class="btn btn-gold" onclick="updateStatus('${o.id}', 'Ready for Rider')">Mark Ready</button>
+        </div>
+      `).join("");
+    }
+
+    function renderRider() {
+      document.getElementById("rider-orders").innerHTML = state.orders.map(o => `
+        <div class="order-item">
+          <div><strong>${o.id}</strong> — ${o.item} (${o.store}) <span class="status">${o.status}</span></div>
+          <div>
+            <button class="btn" onclick="updateStatus('${o.id}', 'Out for Delivery')">Pick Up</button>
+            <button class="btn btn-gold" onclick="updateStatus('${o.id}', 'Delivered')">Delivered</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdmin() {
+      document.getElementById("stat-products").textContent = state.products.length;
+      document.getElementById("stat-orders").textContent = state.orders.length;
+      document.getElementById("stat-revenue").textContent = "$" + state.orders.reduce((s, x) => s + x.price, 0);
+      document.getElementById("admin-orders").innerHTML = state.orders.map(o => `
+        <div class="order-item">
+          <div><strong>${o.id}</strong> — ${o.item} (${o.store}) — $${o.price}</div>
+          <span class="status">${o.status}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderCustomer();
+      renderVendor();
+      renderRider();
+      renderAdmin();
+    }
+
+    renderAll();
+  </script>
+</body>
+  </html>
+  
